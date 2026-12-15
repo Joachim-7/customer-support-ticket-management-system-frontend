@@ -7,7 +7,11 @@ const api = axios.create({
 
 export function readError(error) {
   if (error.response) {
-    return error.response.status + ": " + error.response.data;
+    let data = error.response.data;
+    if (typeof data === "object" && data !== null) {
+      data = data.message || data.error;
+    }
+    return error.response.status + ": " + data;
   }
   return "Cannot reach the server. Is Spring Boot running?";
 }
