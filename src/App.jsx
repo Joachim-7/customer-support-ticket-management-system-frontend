@@ -6,6 +6,7 @@ import SupportAreaPage from "./pages/SupportAreaPage";
 import WorkstationPage from "./pages/WorkstationPage";
 import CustomerPage from "./pages/CustomerPage";
 import SupportAgentPage from "./pages/SupportAgentPage";
+import SupportAgentDetailPage from "./pages/SupportAgentDetailPage";
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
         <Route path="/workstations" element={<WorkstationPage />} />
         <Route path="/customers" element={<CustomerPage />} />
         <Route path="/support-agents" element={<SupportAgentPage />} />
+        <Route path="/support-agents/:id" element={<SupportAgentDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
