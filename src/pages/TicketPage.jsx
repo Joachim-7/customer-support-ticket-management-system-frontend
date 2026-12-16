@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { readError } from "../api/api";
-import { getTickets, getTicketsByStatus } from "../services/ticketService";
+import {
+  changeTicketStatus,
+  deleteTicket,
+  getTickets,
+  getTicketsByStatus,
+} from "../services/ticketService";
 
 const statusColors = {
   OPEN: "orange",
@@ -17,7 +22,7 @@ function TicketPage() {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
-  const loadTickets = useCallback((selectedStatus, isActive) => {
+  const loadTickets = useCallback((selectedStatus, isActive, keepMessage = false) => {
     const request =
       selectedStatus === "All"
         ? getTickets()
@@ -27,8 +32,10 @@ function TicketPage() {
       .then((response) => {
         if (isActive()) {
           setTickets(response.data);
-          setMessage("");
-          setIsError(false);
+          if (!keepMessage) {
+            setMessage("");
+            setIsError(false);
+          }
           setLoadedStatus(selectedStatus);
         }
       })
@@ -50,6 +57,36 @@ function TicketPage() {
       active = false;
     };
   }, [status, loadTickets]);
+
+  function changeStatus(id, newStatus) {
+    changeTicketStatus(id, newStatus)
+      .then((response) => {
+        setMessage(response.data);
+        setIsError(false);
+        loadTickets(status, () => true, true);
+      })
+      .catch((error) => {
+        setMessage(readError(error));
+        setIsError(true);
+      });
+  }
+
+  function removeTicket(id) {
+    if (!window.confirm("Delete this ticket?")) {
+      return;
+    }
+
+    deleteTicket(id)
+      .then((response) => {
+        setMessage(response.data);
+        setIsError(false);
+        loadTickets(status, () => true, true);
+      })
+      .catch((error) => {
+        setMessage(readError(error));
+        setIsError(true);
+      });
+  }
 
   return (
     <main>
@@ -81,6 +118,7 @@ function TicketPage() {
               <th>Subject</th>
               <th>Priority</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -95,6 +133,46 @@ function TicketPage() {
                 <td>{ticket.priority}</td>
                 <td style={{ color: statusColors[ticket.status] }}>
                   {ticket.status}
+                </td>
+                <td>
+                  {ticket.status === "OPEN" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(ticket.id, "IN_PROGRESS")}
+                      >
+                        IN_PROGRESS
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(ticket.id, "WITHDRAWN")}
+                      >
+                        WITHDRAWN
+                      </button>
+                    </>
+                  )}
+                  {ticket.status === "IN_PROGRESS" && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(ticket.id, "RESOLVED")}
+                      >
+                        RESOLVED
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => changeStatus(ticket.id, "WITHDRAWN")}
+                      >
+                        WITHDRAWN
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeTicket(ticket.id)}
+                  >
+                    Delete
+                  </button>
                 </td>
               </tr>
             ))}
