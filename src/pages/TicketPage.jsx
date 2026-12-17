@@ -5,6 +5,7 @@ import {
   changeTicketStatus,
   deleteTicket,
   getTickets,
+  getTicketsBetween,
   getTicketsByStatus,
 } from "../services/ticketService";
 
@@ -18,52 +19,95 @@ const statusColors = {
 function TicketPage() {
   const [tickets, setTickets] = useState([]);
   const [status, setStatus] = useState("All");
-  const [loadedStatus, setLoadedStatus] = useState(null);
+  const [filterMode, setFilterMode] = useState("status");
+  const [dateForm, setDateForm] = useState({ start: "", end: "" });
+  const [dateRange, setDateRange] = useState(null);
+  const [loadedFilter, setLoadedFilter] = useState(null);
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
 
-  const loadTickets = useCallback((selectedStatus, isActive, keepMessage = false) => {
-    const request =
-      selectedStatus === "All"
-        ? getTickets()
-        : getTicketsByStatus(selectedStatus);
+  const filterKey =
+    filterMode === "dates"
+      ? `dates:${dateRange ? dateRange.start : ""}:${
+          dateRange ? dateRange.end : ""
+        }:${status}`
+      : `status:${status}`;
+  const currentFilter = {
+    mode: filterMode,
+    status,
+    start: dateRange && dateRange.start,
+    end: dateRange && dateRange.end,
+  };
 
-    request
-      .then((response) => {
-        if (isActive()) {
-          setTickets(response.data);
-          if (!keepMessage) {
-            setMessage("");
-            setIsError(false);
+  const loadTickets = useCallback(
+    (filter, isActive, keepMessage = false) => {
+      const request =
+        filter.mode === "dates"
+          ? getTicketsBetween(filter.start, filter.end)
+          : filter.status === "All"
+            ? getTickets()
+            : getTicketsByStatus(filter.status);
+
+      request
+        .then((response) => {
+          if (isActive()) {
+            setTickets(response.data);
+            if (!keepMessage) {
+              setMessage("");
+              setIsError(false);
+            }
+            setLoadedFilter(filter.key);
           }
-          setLoadedStatus(selectedStatus);
-        }
-      })
-      .catch((error) => {
-        if (isActive()) {
-          setTickets([]);
-          setMessage(readError(error));
-          setIsError(true);
-          setLoadedStatus(selectedStatus);
-        }
-      });
-  }, []);
+        })
+        .catch((error) => {
+          if (isActive()) {
+            setTickets([]);
+            setMessage(readError(error));
+            setIsError(true);
+            setLoadedFilter(filter.key);
+          }
+        });
+    },
+    [],
+  );
 
   useEffect(() => {
     let active = true;
-    loadTickets(status, () => active);
+    loadTickets(
+      {
+        mode: filterMode,
+        status,
+        start: dateRange && dateRange.start,
+        end: dateRange && dateRange.end,
+        key: filterKey,
+      },
+      () => active,
+    );
 
     return () => {
       active = false;
     };
-  }, [status, loadTickets]);
+  }, [dateRange, filterKey, filterMode, loadTickets, status]);
+
+  function handleDateChange(event) {
+    setDateForm({
+      ...dateForm,
+      [event.target.name]: event.target.value,
+    });
+  }
+
+  function searchByDate(event) {
+    event.preventDefault();
+    setDateRange(dateForm);
+    setFilterMode("dates");
+  }
 
   function changeStatus(id, newStatus) {
     changeTicketStatus(id, newStatus)
       .then((response) => {
         setMessage(response.data);
         setIsError(false);
-        loadTickets(status, () => true, true);
+        loadTickets({ ...currentFilter, key: filterKey }, () => true, true);
       })
       .catch((error) => {
         setMessage(readError(error));
@@ -80,7 +124,7 @@ function TicketPage() {
       .then((response) => {
         setMessage(response.data);
         setIsError(false);
-        loadTickets(status, () => true, true);
+        loadTickets({ ...currentFilter, key: filterKey }, () => true, true);
       })
       .catch((error) => {
         setMessage(readError(error));
@@ -104,10 +148,36 @@ function TicketPage() {
         <option value="WITHDRAWN">WITHDRAWN</option>
       </select>
 
+      <form onSubmit={searchByDate}>
+        <label>
+          From
+          <input
+            type="date"
+            name="start"
+            value={dateForm.start}
+            onChange={handleDateChange}
+          />
+        </label>
+        <label>
+          To
+          <input
+            type="date"
+            name="end"
+            value={dateForm.end}
+            onChange={handleDateChange}
+          />
+        </label>
+        <button type="submit">Show</button>
+      </form>
+
       {message && <p className={isError ? "error" : "success"}>{message}</p>}
 
-      {loadedStatus !== status ? (
+      {loadedFilter !== filterKey ? (
         <p>Loading...</p>
+      ) : isError ? null : tickets.filter(
+          (ticket) => status === "All" || ticket.status === status,
+        ).length === 0 ? (
+        <p>No ticket found</p>
       ) : (
         <table>
           <thead>
@@ -122,7 +192,9 @@ function TicketPage() {
             </tr>
           </thead>
           <tbody>
-            {tickets.map((ticket) => (
+            {tickets
+              .filter((ticket) => status === "All" || ticket.status === status)
+              .map((ticket) => (
               <tr key={ticket.id}>
                 <td>
                   <Link to={"/tickets/" + ticket.id}>{ticket.openedDate}</Link>
@@ -175,7 +247,7 @@ function TicketPage() {
                   </button>
                 </td>
               </tr>
-            ))}
+              ))}
           </tbody>
         </table>
       )}
