@@ -10,6 +10,7 @@ import SupportAgentDetailPage from "./pages/SupportAgentDetailPage";
 import TicketPage from "./pages/TicketPage";
 import TicketFormPage from "./pages/TicketFormPage";
 import TicketDetailPage from "./pages/TicketDetailPage";
+import CustomerHistoryPage from "./pages/CustomerHistoryPage";
 
 function App() {
   return (
@@ -19,6 +20,10 @@ function App() {
         <Route path="/support-areas" element={<SupportAreaPage />} />
         <Route path="/workstations" element={<WorkstationPage />} />
         <Route path="/customers" element={<CustomerPage />} />
+        <Route
+          path="/customers/:accountNumber/resolution-notes"
+          element={<CustomerHistoryPage />}
+        />
         <Route path="/support-agents" element={<SupportAgentPage />} />
         <Route path="/support-agents/:id" element={<SupportAgentDetailPage />} />
         <Route path="/tickets/new" element={<TicketFormPage />} />

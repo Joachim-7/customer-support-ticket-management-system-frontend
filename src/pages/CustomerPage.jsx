@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { readError } from "../api/api";
 import {
   getAllCustomers,
@@ -256,6 +257,15 @@ function CustomerPage() {
                   >
                     Delete
                   </button>
+                  <Link
+                    to={
+                      "/customers/" +
+                      customer.accountNumber +
+                      "/resolution-notes"
+                    }
+                  >
+                    History
+                  </Link>
                 </td>
               </tr>
             ))}
