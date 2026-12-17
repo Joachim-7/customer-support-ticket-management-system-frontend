@@ -1,16 +1,18 @@
-# React + Vite
+# Student
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+MUGISHA Joachim, student ID 27256 (AUCA).
 
-Currently, two official plugins are available:
+# Project
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Customer Support Ticket Management System (frontend, exam INSY 8322 Web Technology and Internet).
 
-## React Compiler
+# Backend repository
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+https://github.com/Joachim-7/customer-support-ticket-management-system-backend
 
-## Expanding the ESLint configuration
+# Run the applications
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Start PostgreSQL and create the database `customer_support_db`.
+2. Backend: open the backend folder, check the database password in `src/main/resources/application.properties`, and run `mvn spring-boot:run`. It starts on http://localhost:8080.
+3. Frontend: open this folder, run `npm install`, then run `npm run dev`. It opens on http://localhost:5173.
+4. Open http://localhost:5173 in the browser.
