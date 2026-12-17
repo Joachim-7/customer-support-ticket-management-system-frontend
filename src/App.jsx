@@ -9,6 +9,7 @@ import SupportAgentPage from "./pages/SupportAgentPage";
 import SupportAgentDetailPage from "./pages/SupportAgentDetailPage";
 import TicketPage from "./pages/TicketPage";
 import TicketFormPage from "./pages/TicketFormPage";
+import TicketDetailPage from "./pages/TicketDetailPage";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="/support-agents/:id" element={<SupportAgentDetailPage />} />
         <Route path="/tickets/new" element={<TicketFormPage />} />
         <Route path="/tickets" element={<TicketPage />} />
+        <Route path="/tickets/:id" element={<TicketDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
